@@ -1,0 +1,41 @@
+name: Get Data
+
+on:
+  schedule:
+  - cron: "59 23 28 * *"
+
+permissions:
+  contents: write
+
+jobs:
+  run-notebook:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+
+      - name: Install dependencies
+        run: |
+          pip install -r requirements.txt
+          pip install nbconvert nbformat ipykernel pandas requests numpy
+
+      - name: Execute notebook
+        run: |
+          jupyter nbconvert --to notebook \
+            --execute get_data.ipynb \
+            --output get_data_executed.ipynb
+
+      - name: Commit updated CSV files
+        run: |
+          git config --global user.name "github-actions"
+          git config --global user.email "github-actions@github.com"
+
+          git add *.csv
+          git commit -m "Automated data update via GitHub Actions" || echo "No changes to commit"
+          git push
