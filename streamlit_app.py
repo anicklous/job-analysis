@@ -14,23 +14,19 @@ for file in glob.glob("*.csv"):
     name = os.path.splitext(os.path.basename(file))[0]
     csvs[name] = pd.read_csv(file)
 
-## Landing Page
-st.title("An Analysis of National and State-Level Employment Trends")
+## Global Variables/ rules
 
-## Data Source Page
-
+#a dictionary to be reused across buttons
 series = {
-    "NE Information Emp" : "SMS31000005000000001",
-    "NE Financial Activities Emp" : "SMS31000005500000001",
-    "NE Professional and Business Services Emp": "SMS31000006000000001",
-    "NE Private Education and Health Services Emp" : "SMS31000006500000001",
-    "NE Government Emp" : "SMS31000009000000001",
-    "Linclon Unemp Rate" : "LAUMT313070000000003",
-    "Lincoln Employment" : "LAUMT313070000000005",
-    "Omaha Unemp Rate" : "LAUMT313654000000003",
-    "Omaha Employment" : "LAUMT313654000000005",
-    "NE Unemp Rate" : "LAUST310000000000003",
-    "NE Employment" : "LAUST310000000000005",
+    "NE Professional and Business Services Employment": "SMS31000006000000001",
+    "NE Private Education and Health Services Employment" : "SMS31000006500000001",
+    "NE Government Employment" : "SMS31000009000000001",
+    "NE Unemployment Rate" : "LAUST310000000000003",
+    "NE Total Employment" : "LAUST310000000000005",
+    "Linclon Unemployment Rate" : "LAUMT313070000000003",
+    "Lincoln Total Employment" : "LAUMT313070000000005",
+    "Omaha Unemployment Rate" : "LAUMT313654000000003",
+    "Omaha Total Employment" : "LAUMT313654000000005",
     "US Total Nonfarm Hires" : "JTS000000000000000HIL",
     "US Total Nonfarm Layoffs" : "JTS000000000000000LDL",
     "US Total Private Openings" : "JTS100000000000000JOL",
@@ -39,15 +35,60 @@ series = {
     "US Government Openings" : "JTS900000000000000JOL"
 }
 
-st.header(":blue[BLS Data Series]")
-st.table(series.items())
+#lists months chronologically
+order = ['January','February','March',
+         'April','May','June',
+         'July','August','September',
+         'October','November','December']
 
-st.link_button(":blue[View original data source]",
-               "https://data.bls.gov/toppicks?survey=bls")
+#loops through each dataframe in the dataframes dictionary and orders the 'month' categories chronologically (useful for visualizations)
+for df in csvs.values():
+    df['periodName'] = pd.Categorical(df['periodName'], categories=order, ordered=True)
 
-st.link_button(":blue[BLS Public API Key]",
-               "https://www.bls.gov/developers/api_signature_v2.htm")
+#loops through each dataframe in the dataframes dictionary and categorizes 'year'
+for df in csvs.values():
+    df['year'] = pd.Categorical(df['year'], ordered=True)
 
-x = datetime.datetime.now()
+## Landing Page / Overview
 
-st.caption(f"All data are updated monthly; current through {x.strftime('%B')} {x.strftime('%Y')}.")
+st.title("An Analysis of :red[National], :red[State], and :red[Locality-Level] Employment Trends")
+st.write("A ten-year comparison of employment data across the United States, Nebraska, Omaha, NE, and Lincoln, NE")
+
+st.line_chart(data = csvs['US Government Openings'],
+              x = "periodName",
+              y = "value",
+              x_label = "Month",
+              y_label = "US Government Job Openings",
+              color = 'year',
+              height = 500)
+
+
+## Regional Analysis
+
+if st.sidebar.button(":red[Regional Analysis]"):
+
+    st.write("hello")
+
+## Industry Analysis
+
+if st.sidebar.button(":red[Industry Analysis]"):
+
+    st.write("hello")
+
+## Data Source
+
+if st.sidebar.button(":red[Data Source]"):
+
+    st.header(":red[BLS Data Series]")
+    st.table(series.items())
+
+    #external resources
+    st.link_button(":red[View original data source]",
+                "https://data.bls.gov/toppicks?survey=bls")
+
+    st.link_button(":red[BLS Public API Key]",
+                "https://www.bls.gov/developers/api_signature_v2.htm")
+    
+    #update check
+    x = datetime.datetime.now()
+    st.caption(f"All data are updated monthly; app current through {x.strftime('%B')} {x.strftime('%Y')}.")
