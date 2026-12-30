@@ -315,7 +315,7 @@ if st.session_state.industry_analysis:
     c.write("**Education and Health Services**")
 
     c.metric("Current",
-            csvs['NE Private Education and Health Services Emp']['value'][0])
+            csvs['NE Private Education and Health Services Emp']['value'][0], border = True)
     
     c.metric("Last Month",
             csvs['NE Private Education and Health Services Emp']['value'][1],
@@ -323,7 +323,7 @@ if st.session_state.industry_analysis:
             round(csvs['NE Private Education and Health Services Emp']['value'][0]
             -
             csvs['NE Private Education and Health Services Emp']['value'][1],2),
-            delta_color = "gray")
+            delta_color = "gray", border = True)
     
     c.metric("Last Year",
             csvs['NE Private Education and Health Services Emp']['value'][12],
@@ -331,7 +331,7 @@ if st.session_state.industry_analysis:
             round(csvs['NE Private Education and Health Services Emp']['value'][0]
             -
             csvs['NE Private Education and Health Services Emp']['value'][12],2),
-            delta_color = "gray")
+            delta_color = "gray", border = True)
     
     c.metric("Five Years Ago",
             csvs['NE Private Education and Health Services Emp']['value'][60],
@@ -339,12 +339,12 @@ if st.session_state.industry_analysis:
             round(csvs['NE Private Education and Health Services Emp']['value'][0]
             -
             csvs['NE Private Education and Health Services Emp']['value'][60],2),
-            delta_color = "gray")
+            delta_color = "gray", border = True)
 
     b.write("**Professional and Business Services**")
 
     b.metric("Current",
-            csvs['NE Professional and Business Services Emp']['value'][0])
+            csvs['NE Professional and Business Services Emp']['value'][0], border = True)
     
     b.metric("Last Month",
             csvs['NE Professional and Business Services Emp']['value'][1],
@@ -352,7 +352,7 @@ if st.session_state.industry_analysis:
             round(csvs['NE Professional and Business Services Emp']['value'][0]
             -
             csvs['NE Professional and Business Services Emp']['value'][1],2),
-            delta_color = "gray")
+            delta_color = "gray", border = True)
     
     b.metric("Last Year",
             csvs['NE Professional and Business Services Emp']['value'][12],
@@ -360,7 +360,7 @@ if st.session_state.industry_analysis:
             round(csvs['NE Professional and Business Services Emp']['value'][0]
             -
             csvs['NE Professional and Business Services Emp']['value'][12],2),
-            delta_color = "gray")
+            delta_color = "gray", border = True)
     
     b.metric("Five Years Ago",
             csvs['NE Professional and Business Services Emp']['value'][60],
@@ -368,12 +368,12 @@ if st.session_state.industry_analysis:
             round(csvs['NE Professional and Business Services Emp']['value'][0]
             -
             csvs['NE Professional and Business Services Emp']['value'][60],2),
-            delta_color = "gray")
+            delta_color = "gray", border = True)
 
     a.write("**Government (Excluding Armed Forces)**")
 
     a.metric("Current",
-            csvs['NE Government Emp']['value'][0])
+            csvs['NE Government Emp']['value'][0], border = True)
     
     a.metric("Last Month",
             csvs['NE Government Emp']['value'][1],
@@ -381,7 +381,7 @@ if st.session_state.industry_analysis:
             round(csvs['NE Government Emp']['value'][0]
             -
             csvs['NE Government Emp']['value'][1],2),
-            delta_color = "gray")
+            delta_color = "gray", border = True)
     
     a.metric("Last Year",
             csvs['NE Government Emp']['value'][12],
@@ -389,7 +389,7 @@ if st.session_state.industry_analysis:
             round(csvs['NE Government Emp']['value'][0]
             -
             csvs['NE Government Emp']['value'][12],2),
-            delta_color = "gray")
+            delta_color = "gray", border = True)
     
     a.metric("Five Years Ago",
             csvs['NE Government Emp']['value'][60],
@@ -397,7 +397,7 @@ if st.session_state.industry_analysis:
             round(csvs['NE Government Emp']['value'][0]
             -
             csvs['NE Government Emp']['value'][60],2),
-            delta_color = "gray")
+            delta_color = "gray", border = True)
 
     st.caption("*In thousands of employees*")
 
