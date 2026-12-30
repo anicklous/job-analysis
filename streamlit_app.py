@@ -74,15 +74,37 @@ IndustryData = pd.concat([df.assign(industry=name) for name, df in IndustryData.
 #a subset of csv data focusing on local/NE data
 LocalData = {
     "NE Total Employment" : csvs['NE Employment'],
+    "NE Unemployment Rate" : csvs['NE Unemp Rate'],
     "Omaha Total Employment" : csvs['Omaha Employment'],
     "Omaha Unemployment Rate" : csvs['Omaha Unemp Rate'],
     "Lincoln Total Employment" : csvs['Lincoln Employment'],
     "Lincoln Unemployment Rate" : csvs['Lincoln Unemp Rate']
     }
 
-#combines IndustryData into one dataset for visualization purposes
-LocalData = pd.concat([df.assign(location=name) for name, df in LocalData.items()],
-                         ignore_index=True)
+#rename the 'value' column in each dataframe
+LocalData = {name: df.rename(columns={'value': name}) for name, df in LocalData.items()}
+
+#merge all dataframes on 'year' and 'month'
+LocalDataFrame = pd.concat([df.set_index(['year', 'month'])[name] for 
+                            name, df in 
+                            LocalData.items()], axis=1).reset_index()
+
+#drops all '-' values and drops NAs
+LocalDataFrame = LocalDataFrame.loc[(LocalDataFrame != '-').all(axis=1)]
+LocalDataFrame = LocalDataFrame.dropna()
+
+#reclasses rate columns as float types
+LocalDataFrame['NE Unemployment Rate'] = LocalDataFrame['NE Unemployment Rate'].astype(float)
+LocalDataFrame['Omaha Unemployment Rate'] = LocalDataFrame['Omaha Unemployment Rate'].astype(float)
+LocalDataFrame['Lincoln Unemployment Rate'] = LocalDataFrame['Lincoln Unemployment Rate'].astype(float)
+
+#reclasses employment columns as int types
+LocalDataFrame['NE Total Employment'] = LocalDataFrame['NE Total Employment'].astype(int)
+LocalDataFrame['Omaha Total Employment'] = LocalDataFrame['Omaha Total Employment'].astype(int)
+LocalDataFrame['Lincoln Total Employment'] = LocalDataFrame['Lincoln Total Employment'].astype(int)
+
+#resets the index after deleting values
+LocalDataFrame = LocalDataFrame.reset_index()
 
 #initializes button session states
 if "big_picture" not in st.session_state:
@@ -159,7 +181,7 @@ if st.session_state.big_picture:
 
     with st.container():
         data = st.selectbox("Data", BigData.keys())
-        year = st.select_slider("Year", csvs['US Total Nonfarm Hires']['year'])
+        year = st.select_slider("Year", csvs['US Total Nonfarm Hires']['year'].unique())
         st.bar_chart(data = BigData[data].query("year == @year"),
                     x = "month",
                     y = "value",
@@ -172,7 +194,112 @@ if st.session_state.big_picture:
 
 if st.session_state.regional_analysis:
 
-    st.write("hello")
+    st.subheader(":red[Nebraska Employment Composition]")
+
+    a,b,c = st.columns(3)
+
+    a.write("Current")
+
+    a.metric("Total Employed",
+            LocalDataFrame['NE Total Employment'][0], border = True, format = "compact")
+
+    a.metric("Percentage Omaha",
+            (LocalDataFrame['Omaha Total Employment'][0]
+            /
+            LocalDataFrame['NE Total Employment'][0]), 
+            border = True,
+            format = "percent")
+
+    a.metric("Percentage Lincoln",
+            (LocalDataFrame['Lincoln Total Employment'][0] 
+            /
+            LocalDataFrame['NE Total Employment'][0]),
+            border = True,
+            format = "percent")
+
+    b.write("Five Years Ago")
+
+    b.metric("Total Employed",
+            LocalDataFrame['NE Total Employment'][60], border = True, format = "compact")
+
+    b.metric("Percentage Omaha",
+            (LocalDataFrame['Omaha Total Employment'][60]
+            /
+            LocalDataFrame['NE Total Employment'][60]), 
+            border = True,
+            format = "percent")
+
+    b.metric("Percentage Lincoln",
+            (LocalDataFrame['Lincoln Total Employment'][60] 
+            /
+            LocalDataFrame['NE Total Employment'][60]),
+            border = True,
+            format = "percent")
+
+    c.write("Nine Years Ago")
+
+    c.metric("Total Employed",
+            LocalDataFrame['NE Total Employment'][108], border = True, format = "compact")
+
+    c.metric("Percentage Omaha",
+            (LocalDataFrame['Omaha Total Employment'][108]
+            /
+            LocalDataFrame['NE Total Employment'][108]), 
+            border = True,
+            format = "percent")
+
+    c.metric("Percentage Lincoln",
+            (LocalDataFrame['Lincoln Total Employment'][108] 
+            /
+            LocalDataFrame['NE Total Employment'][108]),
+            border = True,
+            format = "percent")
+
+    #pivots 'wide' data to 'long'
+    UnempChart = LocalDataFrame.melt(
+    id_vars=['year', 'month'],
+    value_vars=['NE Unemployment Rate',
+                'Omaha Unemployment Rate',
+                'Lincoln Unemployment Rate'],
+    var_name='location',
+    value_name='rate')
+
+    #deletes extra location text
+    UnempChart['location'] = UnempChart['location'].str.replace(' Unemployment Rate', '', regex=False)
+
+    st.subheader(":red[Unemployment Rate Over Time]")
+
+    #line chart
+
+    with st.container():
+        year = st.select_slider("Year", UnempChart['year'].unique())
+        st.line_chart(data = UnempChart.query("year == @year"),
+                    x = 'month',
+                    y = 'rate',
+                    x_label = 'Month',
+                    y_label = 'Unemployment Rate (%)',
+                    color = 'location',
+                    height = 500)
+
+    #scatterplot
+
+    st.subheader(":red[Unemployment Rate Correlations]")
+
+    st.scatter_chart(data = LocalDataFrame,
+                     x = 'NE Unemployment Rate',
+                     y = ['Omaha Unemployment Rate', 'Lincoln Unemployment Rate'],
+                     x_label = "State Rate (%)",
+                     y_label = "City Rate (%)",
+                     size = 50)
+
+    st.subheader(":red[Nebraska Employment Summary]")
+    st.write(LocalDataFrame[['year','month',
+                             'NE Total Employment', 
+                             'NE Unemployment Rate', 
+                             'Omaha Total Employment', 
+                             'Omaha Unemployment Rate', 
+                             'Lincoln Total Employment', 
+                             'Lincoln Unemployment Rate']])
 
 ## Industry Analysis
 
