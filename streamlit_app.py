@@ -48,6 +48,7 @@ for df in csvs.values():
 #loops through each dataframe in the dataframes dictionary and categorizes 'year'
 for df in csvs.values():
     df['year'] = pd.Categorical(df['year'], ordered=True)
+    df['year'] = df['year'].astype(str)
 
 ## Landing Page / Overview
 
